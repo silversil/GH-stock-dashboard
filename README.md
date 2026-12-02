@@ -81,3 +81,4 @@ I figli nell’Excel PMP sono ordinati per taglia crescente all’interno di ogn
 L’export PMP termina con PMP NEGOZI, Brand e Negozio. Brand proviene dalla colonna Brand/Marca del CSV, spostata senza duplicarla; in assenza della colonna sorgente resta vuoto.
 
 Se il CSV Magento contiene Title, l’export PMP la posiziona subito dopo Tipologia, mantenendo il testo originale. Se Tipologia manca, Title conserva la posizione originale.
+La dashboard PMP supporta anche il report negozi con sole colonne Cod, Descrizione e Costo Uni PM. PUSH è incluso nei prezzi e nel filtro negozi. La variante Timberland TBL TB110361 W 713 corrisponde a TB110361713. Solo PMP NEGOZI è giallo, indipendentemente dalla posizione. Product Name è riconosciuto come titolo.

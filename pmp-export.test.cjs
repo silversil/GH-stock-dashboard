@@ -21,5 +21,13 @@ vm.runInThisContext(fs.readFileSync('pmp-export.js', 'utf8'));
   assert.equal(sheet.getCell('C2').numFmt, '0.00####');
   assert.equal(sheet.getCell('A2').value, '001');
   assert.equal(sheet.rowCount, 3);
+  const shifted = createPmpWorkbook([['SKU','Margine','C','D','E','F','Data','Qty','Type','Tipologia','Product Name','PMP NEGOZI','Brand','Negozio'],['001','','','','','','','','','','Titolo',12,'Nike','Roma']], 'Magento', 11);
+  const loaded = new ExcelJS.Workbook();
+  await loaded.xlsx.load(await shifted.xlsx.writeBuffer());
+  const shiftedSheet = loaded.getWorksheet('Magento');
+  for (let c = 1; c <= 14; c++) {
+    assert.equal(shiftedSheet.getCell(1,c).fill?.fgColor?.argb === 'FFFFFF00', c === 12);
+    assert.equal(shiftedSheet.getCell(2,c).fill?.fgColor?.argb === 'FFFFFF00', c === 12);
+  }
   console.log('XLSX round-trip: frozen B2, bold header, yellow column K including blanks, numeric prices and SKU preserved.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

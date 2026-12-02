@@ -13,10 +13,10 @@ assert.equal(parsePmp('errore'), null);
 const magento = { headers: ['SKU', 'barcode', 'descrizione'], skuCol: 0, rows: [['OT-ABCD', '001234', '=test'], ['WXYZ', '00001', ''], ['NONE', '', ''], ['ABCD', '', 'duplicato'], ['', '', 'vuoto']] };
 const inventory = { skuCol: 0, storeCol: 1, priceCol: 2, headerIndex: 0, rows: [['ABC.D', 'Roma', 10], ['XYZABCD', 'Milano', '20,00'], ['XXABCDZZ', 'Bari', 0], ['ABCD', 'PUSH', 999], ['ABCD', 'Roma', ''], ['ABCDWXYZ', 'Roma', 500], ['WXYZ', 'Roma', 7], ['UNKNOWN', 'Roma', 3]] };
 const result = buildPmpResult(magento, inventory);
-assert.deepEqual(result.rows.map(r => r.price), [10, 7, null, 10, null]);
-assert.equal(result.rows[0].count, 3);
+assert.deepEqual(result.rows.map(r => r.price), [257.25, 7, null, 257.25, null]);
+assert.equal(result.rows[0].count, 4);
 assert.equal(result.issues.length, 3);
-assert.equal(result.push, 1);
+assert.equal(result.push, 0);
 assert.equal(result.issues[1][4], 'Match ambiguo');
 const matrix = pmpExportMatrix(magento, result);
 assert.equal(matrix.length, magento.rows.length + 1);
@@ -112,3 +112,13 @@ assert.equal(numericTitle[1][2],'00123');
 const noType = pmpExportMatrix({headers:['SKU','Title']},{rows:[{source:['003','Nome'],price:0}]});
 assert.deepEqual(noType[0],['SKU','Title','PMP NEGOZI','Brand','Negozio']);
 console.log('Title follows Tipologia, preserves text and remains available without Tipologia.');
+
+const compact = parseSource([['Cod','Descrizione','Costo Uni PM'],['GH03','Roma',''],['ABCD','Articolo',10],['OU04','Brugnato',''],['WXYZ','Articolo',20]],'inventory');
+assert.equal(compact.rows.length,2);
+assert.equal(compact.rows[0][compact.storeCol],'GH03 - Roma');
+assert.equal(compact.rows[1][compact.storeCol],'OU04 - Brugnato');
+const named = pmpExportMatrix({headers:['SKU','Product Name','Tipologia']},{rows:[{source:['001','Nome','Tipo']}]});
+assert.deepEqual(named[0].slice(0,3),['SKU','Tipologia','Product Name']);
+
+const tbl = buildPmpResult({headers:['SKU','Product Type'],skuCol:0,rows:[['TB110361713','Configurable Product'],['TB110361713-40','Simple Product']]},{skuCol:0,storeCol:1,priceCol:2,rows:[['TBL TB110361 W  713','PUSH',84.59]]});
+assert(tbl.rows.every(r=>r.price===84.59&&r.stores[0]==='PUSH'));

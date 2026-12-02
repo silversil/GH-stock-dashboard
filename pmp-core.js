@@ -81,7 +81,7 @@ function buildPmpResult(magento, inventory, selectedStores = null) {
     const sku = text(row[inventory.skuCol]);
     const store = inventory.storeCol < 0 ? "" : text(row[inventory.storeCol]);
     if (storeSelection && !storeSelection.has(store)) return;
-    if (isPush(store)) { push++; return; }
+
     const key = normalizeSku(sku);
     if (!cache.has(key)) cache.set(key, findCentralMatch(key, central));
     const match = cache.get(key);
@@ -123,7 +123,7 @@ function buildPmpResult(magento, inventory, selectedStores = null) {
 function pmpExportMatrix(magento, result) {
   const brandCol = magento.headers.findIndex((header) => /^(brand|marca)$/i.test(text(header)));
   const columns = magento.headers.map((_, i) => i).filter((i) => i !== brandCol);
-  const titleCol = magento.headers.findIndex((header) => /^title$/i.test(text(header)));
+  const titleCol = magento.headers.findIndex((header) => /^(title|product\s+name)$/i.test(text(header)));
   const typeCol = magento.headers.findIndex((header) => /^tipologia$/i.test(text(header)));
   if (titleCol >= 0 && typeCol >= 0) {
     columns.splice(columns.indexOf(titleCol), 1);

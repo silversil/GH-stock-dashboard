@@ -21,7 +21,7 @@ function parseSource(matrix, kind) {
   const priceCol = headers.findIndex((v) => priceTest.test(text(v)));
   let storeCol = headers.findIndex((v) => /descr.*negozio|^negozio$|^store$/i.test(text(v)));
   const descriptionCol = headers.findIndex((v) => /^descrizione$/i.test(text(v)));
-  const groupedReport = kind === "inventory" && /^cod$/i.test(text(headers[skuCol])) && storeCol < 0 && descriptionCol >= 0 && headers.some((v) => /^esistenza$/i.test(text(v)));
+  const groupedReport = kind === "inventory" && /^cod$/i.test(text(headers[skuCol])) && storeCol < 0 && descriptionCol >= 0;
   const sourceRowNumbers = [];
   let store = "";
   if (groupedReport) storeCol = headers.length;
@@ -42,7 +42,7 @@ function parseSource(matrix, kind) {
 function populateStoreFilter() {
   pmpState.selectedStores = null;
   const inventory = pmpState.inventory;
-  const stores = inventory && inventory.storeCol >= 0 ? [...new Set(inventory.rows.map((row) => text(row[inventory.storeCol])).filter((store) => store && !isPush(store)))].sort((a, b) => a.localeCompare(b, "it")) : [];
+  const stores = inventory && inventory.storeCol >= 0 ? [...new Set(inventory.rows.map((row) => text(row[inventory.storeCol])).filter((store) => store))].sort((a, b) => a.localeCompare(b, "it")) : [];
   el("storeFilter").innerHTML = '<option value="" selected>Tutti i negozi</option>' + stores.map((store) => `<option value="${escapeHtml(store)}">${escapeHtml(store)}</option>`).join("");
 }
 function reconcilePmp() {
