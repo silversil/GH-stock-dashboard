@@ -32,4 +32,14 @@ assert.deepEqual(
 
 assert.equal(context.findCentralMatch("NFCX1234", centralWith("NF0X1234")), null);
 
+for (const [bst, magento] of [
+  ["NFC0A8C1F REGBRI", "NF0A8C1FBRI"],
+  ["NFC0A8JNP REGDHS", "NF0A8JNPDHS"],
+]) {
+  const key = context.normalizeSku(bst);
+  assert.equal(context.findCentralMatch(key, centralWith(magento))?.key, magento);
+  const full = key.replace(/^NFC0/, "NF0");
+  assert.equal(context.findCentralMatch(key, centralWith(full, magento))?.key, full);
+}
+
 console.log("shared matching tests: ok");
