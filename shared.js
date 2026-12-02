@@ -13,9 +13,11 @@ function brandSkuAliases(excelSkuKey) {
   const aliases = [];
   // The North Face: BestSeller/BST usa NFC0..., mentre Magento usa NF0....
   if (/^NFC0/.test(excelSkuKey)) aliases.push(excelSkuKey.replace(/^NFC0/, "NF0"));
-  // Timberland: BST inserts width W before the three-digit colour code.
-  const timberland = excelSkuKey.match(/^TBL(TB[A-Z0-9]+)W(\d{3})$/);
+  // Timberland: BST inserts width W/M before a three-character colour code.
+  const timberland = excelSkuKey.match(/^TBL(TB[A-Z0-9]+)[WM]([A-Z0-9]{3})$/);
   if (timberland) aliases.push(timberland[1] + timberland[2]);
+  // Verified code difference for the sneaker cleaning kit; not a general TB0 rule.
+  if (excelSkuKey === "TBLTB0A2JVX000") aliases.push("TB0CA2JVX000");
   return aliases;
 }
 

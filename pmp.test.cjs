@@ -122,3 +122,9 @@ assert.deepEqual(named[0].slice(0,3),['SKU','Tipologia','Product Name']);
 
 const tbl = buildPmpResult({headers:['SKU','Product Type'],skuCol:0,rows:[['TB110361713','Configurable Product'],['TB110361713-40','Simple Product']]},{skuCol:0,storeCol:1,priceCol:2,rows:[['TBL TB110361 W  713','PUSH',84.59]]});
 assert(tbl.rows.every(r=>r.price===84.59&&r.stores[0]==='PUSH'));
+
+const timberInput = {headers:['SKU','Product Type'],skuCol:0,rows:['TB1A2BFYF13','TB0A2BFYF13','TB0CA2JVX000','TB0A6CW2EM4','OT-TB0A6CU6EP8'].map(s=>[s,'Configurable Product'])};
+const timberStock = {skuCol:0,storeCol:1,priceCol:2,rows:[['TBL TB1A2BFY W F13','PUSH',50.57],['TBL TB0A2BFY W F13','PUSH',44.44],['TBL TB0A2JVX . 000','PUSH',11.16],['TBL TB0A6CW2 W EM4','PUSH',50.57],['TBL TB0A6CU6 M EP8','PUSH',44.79]]};
+const timberPrices = new Map(buildPmpResult(timberInput,timberStock).rows.map(r=>[r.sku,r.price]));
+assert.deepEqual(timberInput.rows.map(r=>timberPrices.get(r[0])),[50.57,44.44,11.16,50.57,44.79]);
+console.log('Timberland W/M, alphanumeric colours and exact cleaning-kit alias passed.');
