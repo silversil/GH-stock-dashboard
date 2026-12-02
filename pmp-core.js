@@ -57,6 +57,24 @@ function comparePmpSizes(left, right) {
   return a[0] - b[0] || a[1] - b[1] || a[2].localeCompare(b[2], "it", { numeric: true });
 }
 
+function pmpContainedKeys(value, central) {
+  const variants = new Set([normalizeSku(value)]);
+  // Exported codes can contain a separate one-letter width token.
+  const tokens = text(value).split(/\s+/);
+  if (tokens.length >= 4 && /^[A-Z]$/i.test(tokens[tokens.length - 2])) {
+    variants.add(normalizeSku(tokens.filter((_, i) => i !== tokens.length - 2).join("")));
+  }
+  for (const key of [...variants]) for (const alias of brandSkuAliases(key)) variants.add(alias);
+  const matches = new Set();
+  for (const key of variants) for (const length of central.lengths) {
+    for (let start = 0; start + length <= key.length; start++) {
+      const candidate = key.slice(start, start + length);
+      if (central.byLength.get(length).has(candidate)) matches.add(candidate);
+    }
+  }
+  return [...matches];
+}
+
 function buildPmpResult(magento, inventory, selectedStores = null) {
   const storeSelection = selectedStores === null ? null : new Set(selectedStores);
   const typeCol = magento.headers.findIndex((header) => /^product\s*type$/i.test(text(header)));
@@ -82,26 +100,27 @@ function buildPmpResult(magento, inventory, selectedStores = null) {
     const store = inventory.storeCol < 0 ? "" : text(row[inventory.storeCol]);
     if (storeSelection && !storeSelection.has(store)) return;
 
-    const key = normalizeSku(sku);
-    if (!cache.has(key)) cache.set(key, findCentralMatch(key, central));
-    const match = cache.get(key);
-    if (match?.key) {
-      presentKeys.add(match.key);
-      if (!matchedStores.has(match.key)) matchedStores.set(match.key, new Set());
-      if (store) matchedStores.get(match.key).add(store);
-    }
+    if (!cache.has(sku)) cache.set(sku, pmpContainedKeys(sku, central));
+    const matches = cache.get(sku);
     const price = parsePmp(row[inventory.priceCol]);
-    let reason = !sku ? "SKU vuoto" : !match ? "Nessun match" : !match.key ? "Match ambiguo" : price === null ? "PMP mancante o non numerico" : "";
+    for (const key of matches) {
+      presentKeys.add(key);
+      if (!matchedStores.has(key)) matchedStores.set(key, new Set());
+      if (store) matchedStores.get(key).add(store);
+    }
+    const reason = !sku ? "SKU vuoto" : !matches.length ? "Nessun match" : price === null ? "PMP mancante o non numerico" : "";
     if (reason) {
-      issues.push([inventory.sourceRowNumbers?.[index] ?? index + inventory.headerIndex + 2, sku, store, row[inventory.priceCol] ?? "", reason, match?.ambiguous?.join(" / ") || ""]);
+      issues.push([inventory.sourceRowNumbers?.[index] ?? index + inventory.headerIndex + 2, sku, store, row[inventory.priceCol] ?? "", reason, ""]);
       return;
     }
-    const item = totals.get(match.key) || { mean: 0, count: 0, skus: new Set(), stores: new Set() };
-    item.count++;
-    item.mean = item.mean * ((item.count - 1) / item.count) + price / item.count;
-    item.skus.add(sku);
-    if (store) item.stores.add(store);
-    totals.set(match.key, item);
+    for (const key of matches) {
+      const item = totals.get(key) || { mean: 0, count: 0, skus: new Set(), stores: new Set() };
+      item.count++;
+      item.mean = item.mean * ((item.count - 1) / item.count) + price / item.count;
+      item.skus.add(sku);
+      if (store) item.stores.add(store);
+      totals.set(key, item);
+    }
   });
   let rows = magento.rows.map((row) => {
     const kind = typeCol < 0 ? "configurable" : productKind(row[typeCol]);
