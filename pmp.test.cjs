@@ -104,3 +104,11 @@ const branded = pmpExportMatrix({headers:['SKU','Brand','Prezzo']}, {rows:[{sour
 assert.deepEqual(branded,[['SKU','Prezzo','PMP NEGOZI','Brand','Negozio'],['001',12,10,'Nike','Roma']]);
 assert.equal(pmpExportMatrix({headers:['SKU','Marca']},{rows:[{source:['001','Adidas'],price:0,stores:[]} ]})[1].at(-2),'Adidas');
 assert.equal(matrix[1].at(-2),'');
+
+const titleExport = pmpExportMatrix({headers:['SKU','title','Tipologia','Brand']},{rows:[{source:['001','Maglia cotone','Maglie','Nike'],price:12,stores:['Roma']}]});
+assert.deepEqual(titleExport,[['SKU','Tipologia','title','PMP NEGOZI','Brand','Negozio'],['001','Maglie','Maglia cotone',12,'Nike','Roma']]);
+const numericTitle = pmpExportMatrix({headers:['SKU','Tipologia','Title']},{rows:[{source:['002','Maglie','00123'],price:null}]});
+assert.equal(numericTitle[1][2],'00123');
+const noType = pmpExportMatrix({headers:['SKU','Title']},{rows:[{source:['003','Nome'],price:0}]});
+assert.deepEqual(noType[0],['SKU','Title','PMP NEGOZI','Brand','Negozio']);
+console.log('Title follows Tipologia, preserves text and remains available without Tipologia.');

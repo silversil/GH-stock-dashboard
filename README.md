@@ -79,3 +79,5 @@ L’ultima colonna dell’Excel PMP è Negozio: elenca i negozi abbinati all’a
 I figli nell’Excel PMP sono ordinati per taglia crescente all’interno di ogni configurabile: XXS, XS, S, M, L, XL, 2XL, 3XL e successive; le taglie numeriche sono ordinate per valore, comprese quelle decimali. SKU originali e posizione finale del configurabile sono conservati.
 
 L’export PMP termina con PMP NEGOZI, Brand e Negozio. Brand proviene dalla colonna Brand/Marca del CSV, spostata senza duplicarla; in assenza della colonna sorgente resta vuoto.
+
+Se il CSV Magento contiene Title, l’export PMP la posiziona subito dopo Tipologia, mantenendo il testo originale. Se Tipologia manca, Title conserva la posizione originale.

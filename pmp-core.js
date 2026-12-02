@@ -123,8 +123,14 @@ function buildPmpResult(magento, inventory, selectedStores = null) {
 function pmpExportMatrix(magento, result) {
   const brandCol = magento.headers.findIndex((header) => /^(brand|marca)$/i.test(text(header)));
   const columns = magento.headers.map((_, i) => i).filter((i) => i !== brandCol);
+  const titleCol = magento.headers.findIndex((header) => /^title$/i.test(text(header)));
+  const typeCol = magento.headers.findIndex((header) => /^tipologia$/i.test(text(header)));
+  if (titleCol >= 0 && typeCol >= 0) {
+    columns.splice(columns.indexOf(titleCol), 1);
+    columns.splice(columns.indexOf(typeCol) + 1, 0, titleCol);
+  }
   return [[...columns.map((i) => magento.headers[i]), "PMP NEGOZI", "Brand", "Negozio"], ...result.rows.map((row) => [...columns.map((i) => {
     const value = row.source[i] ?? "";
-    return i >= 2 && i <= 5 ? parsePmp(value) ?? value : value;
+    return i !== titleCol && i >= 2 && i <= 5 ? parsePmp(value) ?? value : value;
   }), row.price ?? "", brandCol < 0 ? "" : row.source[brandCol] ?? "", (row.stores || []).join(" / ")])];
 }
