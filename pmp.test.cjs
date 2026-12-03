@@ -128,3 +128,7 @@ const timberStock = {skuCol:0,storeCol:1,priceCol:2,rows:[['TBL TB1A2BFY W F13',
 const timberPrices = new Map(buildPmpResult(timberInput,timberStock).rows.map(r=>[r.sku,r.price]));
 assert.deepEqual(timberInput.rows.map(r=>timberPrices.get(r[0])),[50.57,44.44,11.16,50.57,44.79]);
 console.log('Timberland W/M, alphanumeric colours and exact cleaning-kit alias passed.');
+
+const orphanPmp = buildPmpResult({headers:['SKU','Product Type'],skuCol:0,rows:[['NAPNP0A4IOR . N1E - S','Simple Product']]},{skuCol:0,storeCol:1,priceCol:2,rows:[['NAP NP0A4IOR . N1E','PUSH',16.11]]});
+assert.equal(orphanPmp.rows[0].price,16.11);
+assert.deepEqual(orphanPmp.rows[0].stores,['PUSH']);

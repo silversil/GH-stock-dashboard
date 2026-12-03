@@ -89,6 +89,19 @@ function buildPmpResult(magento, inventory, selectedStores = null) {
     byLength.get(key.length).add(key);
   }
   const central = { skuMap, byLength, lengths: [...byLength.keys()].sort((a, b) => b - a) };
+  const orphanKeys = new Map();
+  if (typeCol >= 0) for (const row of magento.rows) {
+    const sku = text(row[magento.skuCol]);
+    if (productKind(row[typeCol]) !== "simple" || parentSkuKey(sku, skuMap)) continue;
+    const base = sku.match(/^(.*)-\s*(?:\d+(?:[.,]\d+)?|\d+XL|X*S|M|L|X+L|OS|UNI)\s*$/i);
+    if (!base) continue;
+    const key = normalizeSku(base[1], true);
+    if (key.length < 4) continue;
+    orphanKeys.set(sku, key);
+    if (!byLength.has(key.length)) byLength.set(key.length, new Set());
+    byLength.get(key.length).add(key);
+  }
+  central.lengths = [...byLength.keys()].sort((a, b) => b - a);
   const totals = new Map();
   const presentKeys = new Set();
   const matchedStores = new Map();
@@ -124,9 +137,9 @@ function buildPmpResult(magento, inventory, selectedStores = null) {
   });
   let rows = magento.rows.map((row) => {
     const kind = typeCol < 0 ? "configurable" : productKind(row[typeCol]);
-    const key = kind === "simple" ? parentSkuKey(row[magento.skuCol], skuMap) : kind === "configurable" ? normalizeSku(row[magento.skuCol], true) : null;
+    const key = kind === "simple" ? parentSkuKey(row[magento.skuCol], skuMap) || orphanKeys.get(text(row[magento.skuCol])) : kind === "configurable" ? normalizeSku(row[magento.skuCol], true) : null;
     const item = totals.get(key);
-    return { source: row, sku: text(row[magento.skuCol]), inSelectedStores: presentKeys.has(key), kind, parentKey: kind === "simple" ? key : null, price: item ? item.mean : null, count: item?.count || 0, stores: [...(matchedStores.get(key) || [])].sort((a, b) => a.localeCompare(b, "it")), skus: [...(item?.skus || [])] };
+    return { source: row, sku: text(row[magento.skuCol]), inSelectedStores: presentKeys.has(key), kind, parentKey: kind === "simple" && skuMap.has(key) ? key : null, price: item ? item.mean : null, count: item?.count || 0, stores: [...(matchedStores.get(key) || [])].sort((a, b) => a.localeCompare(b, "it")), skus: [...(item?.skus || [])] };
   });
   if (storeSelection) rows = rows.filter((row) => row.inSelectedStores);
   if (typeCol >= 0) {
